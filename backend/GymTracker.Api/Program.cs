@@ -1,10 +1,30 @@
+using GymTracker.Api.Data;
+using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Configuration.AddJsonFile(
+    "appsettings.Local.json",
+    optional: true,
+    reloadOnChange: true
+);
+
 // Add services to the container.
 
 builder.Services.AddControllers();
+var connectionString = builder.Configuration.GetConnectionString("GymTrackerDb");
+if (string.IsNullOrWhiteSpace(connectionString))
+{
+    throw new InvalidOperationException(
+        "Connection string 'GymTrackerDb' is not configured. Set it in appsettings or in the ConnectionStrings__GymTrackerDb environment variable."
+    );
+}
+
+builder.Services.AddDbContext<GymTrackerDbContext>(options =>
+    options.UseSqlServer(connectionString)
+);
+
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
@@ -15,12 +35,6 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
     app.MapScalarApiReference();
-    
-     builder.Configuration.AddJsonFile(
-        "appsettings.Local.json",
-        optional: true,
-        reloadOnChange: true
-    );
 }
 
 app.UseHttpsRedirection();
