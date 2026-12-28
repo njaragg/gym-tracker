@@ -97,6 +97,11 @@ gym-tracker/
 │       ├── Program.cs
 │       ├── appsettings.json
 │       └── GymTracker.Api.csproj
+├── database/
+│   └── scripts/
+│       ├── 001_create_tables.sql
+│       ├── 002_create_indexes.sql
+│       └── 003_create_procedure.sql
 ├── GymTracker.slnx
 ├── .gitignore
 └── README.md
@@ -137,4 +142,78 @@ gym-tracker/
 
 ---
 
+
+## Modelo entidad-relación (ERD)
+
+La base de datos utiliza un modelo relacional que separa las rutinas
+planificadas del historial de entrenamientos realizados.
+
+```mermaid
+erDiagram
+    Routines ||..o{ RoutineDays : contains
+    RoutineDays ||..o{ RoutineExercises : includes
+    Exercises ||..o{ RoutineExercises : assigned_to
+    RoutineDays ||..o{ WorkoutSessions : generates
+    WorkoutSessions ||..o{ WorkoutSets : contains
+    Exercises ||..o{ WorkoutSets : performed_in
+
+    Exercises {
+        int Id PK
+        nvarchar(120) Name UK
+        nvarchar(60) MuscleGroup
+    }
+
+    Routines {
+        int Id PK
+        nvarchar(120) Name UK
+        datetimeoffset CreatedAtUtc
+    }
+
+    RoutineDays {
+        int Id PK
+        int RoutineId FK
+        tinyint DayNumber
+        nvarchar(120) Name
+    }
+
+    RoutineExercises {
+        int Id PK
+        int RoutineDayId FK
+        int ExerciseId FK
+        tinyint ExerciseOrder
+        tinyint PlannedSets
+    }
+
+    WorkoutSessions {
+        int Id PK
+        int RoutineDayId FK
+        datetimeoffset StartedAtUtc
+        datetimeoffset CompletedAtUtc
+    }
+
+    WorkoutSets {
+        int Id PK
+        int WorkoutSessionId FK
+        int ExerciseId FK
+        tinyint SetNumber
+        decimal WeightKg "DECIMAL(7,3)"
+        smallint Repetitions
+    }
+}
+```
+
+### Consideraciones del modelo
+
+- Separación entre rutinas planificadas y entrenamientos realizados.
+- Relaciones uno a muchos.
+- Integridad referencial mediante claves foráneas.
+- Restricciones de unicidad y validación de datos.
+- Historial de cargas y repeticiones por ejercicio.
+- Índices para optimizar consultas de entrenamiento.
+
+
+
 Proyecto personal en desarrollo activo.
+
+
+
