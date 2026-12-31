@@ -3,4 +3,20 @@
 GET {{GymTracker.Api_HostAddress}}/weatherforecast/
 Accept: application/json
 
+### Listar ejercicios (200)
+GET {{GymTracker.Api_HostAddress}}/api/ejercicios
+Accept: application/json
+
+### Consultar un ejercicio (200 si existe; reemplaza 1 por un ID del listado)
+GET {{GymTracker.Api_HostAddress}}/api/ejercicios/1
+Accept: application/json
+
+### Consultar un ID que no exista (404)
+GET {{GymTracker.Api_HostAddress}}/api/ejercicios/2147483647
+Accept: application/json
+
+### Consultar un ID no numérico (400)
+GET {{GymTracker.Api_HostAddress}}/api/ejercicios/no-numerico
+Accept: application/json
+
 ###

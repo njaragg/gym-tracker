@@ -84,19 +84,58 @@ Con el backend en ejecución, acceder a:
 
 Ambas herramientas están habilitadas únicamente en el ambiente de desarrollo.
 
-Actualmente, estas instrucciones permiten ejecutar la estructura inicial del backend. Los requisitos de conexión a la base de datos se documentarán cuando se complete la integración.
+La API usa la cadena de conexión `ConnectionStrings:GymTrackerDb`. En desarrollo, puedes guardarla en `backend/GymTracker.Api/appsettings.Local.json` (ignorado por Git y excluido de la publicación) o usar la variable de entorno `ConnectionStrings__GymTrackerDb`. Conserva el método de autenticación configurado para Azure SQL con Microsoft Entra.
+
+## Arquitectura de tres capas
+
+| Proyecto | Responsabilidad | Referencias |
+|---|---|---|
+| GymTracker.Api | Controladores HTTP, configuración de Azure SQL, OpenAPI/Scalar e inyección de dependencias | Business y Persistence |
+| GymTracker.Business | Servicios, sus interfaces, DTOs, validaciones y mapeo de entidades a DTOs | Persistence |
+| GymTracker.Persistence | Entidades y DbContext de Database First; interfaces e implementación de consultas EF Core | Ningún proyecto de la solución |
+
+Los tres proyectos usan .NET 10. Para consultar ejercicios, el controlador llama al servicio, el servicio llama a las queries y Persistence ejecuta la consulta en Azure SQL. Las queries devuelven resultados materializados; Business los convierte a DTOs antes de que Api los serialice.
+
+### Scaffolding de EF Core (solo cuando se necesite)
+
+Los modelos ya están generados; no necesitas regenerarlos para compilar o ejecutar. La base de datos es la fuente del modelo.
+
+Desde la raíz del repositorio, en PowerShell:
+
+```powershell
+dotnet tool restore
+Push-Location backend/GymTracker.Api
+try {
+    dotnet ef dbcontext scaffold 'Name=ConnectionStrings:GymTrackerDb' Microsoft.EntityFrameworkCore.SqlServer `
+        --project ../GymTracker.Persistence --startup-project . `
+        --context GymTrackerDbContext --context-dir Data --output-dir Entities `
+        --context-namespace GymTracker.Persistence.Data --namespace GymTracker.Persistence.Entities `
+        --no-onconfiguring
+}
+finally {
+    Pop-Location
+}
+```
+
+El proyecto de inicio lee la configuración y Persistence recibe los archivos generados. `--no-onconfiguring` evita incorporar la conexión al contexto. El comando no sobrescribe archivos existentes; agrega `--force` solo si quieres regenerarlos y revisar el diff.
 
 ## Estructura del proyecto
 
 ```text
 gym-tracker/
 ├── backend/
-│   └── GymTracker.Api/
-│       ├── Controllers/
-│       ├── Properties/
-│       ├── Program.cs
-│       ├── appsettings.json
-│       └── GymTracker.Api.csproj
+│   ├── GymTracker.Api/
+│   │   ├── Controllers/
+│   │   ├── Properties/
+│   │   ├── Program.cs
+│   │   └── appsettings.json
+│   ├── GymTracker.Business/
+│   │   ├── DTOs/
+│   │   └── Services/
+│   └── GymTracker.Persistence/
+│       ├── Data/
+│       ├── Entities/
+│       └── Queries/
 ├── database/
 │   └── scripts/
 │       ├── 001_create_tables.sql

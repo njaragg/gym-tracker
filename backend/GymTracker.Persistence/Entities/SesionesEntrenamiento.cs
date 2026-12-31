@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace GymTracker.Api.Models.Entities;
+namespace GymTracker.Persistence.Entities;
 
 public partial class SesionesEntrenamiento
 {

@@ -13,10 +13,14 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
-    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.16" />
     <PackageReference Include="Scalar.AspNetCore" Version="3.6.0" />
 
     <Content Update="appsettings.Local.json" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../GymTracker.Business/GymTracker.Business.csproj" />
+    <ProjectReference Include="../GymTracker.Persistence/GymTracker.Persistence.csproj" />
   </ItemGroup>
 
 </Project>

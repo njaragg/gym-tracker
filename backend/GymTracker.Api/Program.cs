@@ -1,4 +1,6 @@
-using GymTracker.Api.Data;
+using GymTracker.Business.Services;
+using GymTracker.Persistence.Data;
+using GymTracker.Persistence.Queries;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 
@@ -24,6 +26,8 @@ if (string.IsNullOrWhiteSpace(connectionString))
 builder.Services.AddDbContext<GymTrackerDbContext>(options =>
     options.UseSqlServer(connectionString)
 );
+builder.Services.AddScoped<IEjercicioService, EjercicioService>();
+builder.Services.AddScoped<IEjercicioQueries, EjercicioQueries>();
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();

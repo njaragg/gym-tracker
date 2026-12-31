@@ -1,9 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
-using GymTracker.Api.Models.Entities;
+using GymTracker.Persistence.Entities;
 using Microsoft.EntityFrameworkCore;
 
-namespace GymTracker.Api.Data;
+namespace GymTracker.Persistence.Data;
 
 public partial class GymTrackerDbContext : DbContext
 {

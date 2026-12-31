@@ -1,5 +1,7 @@
 <Solution>
   <Folder Name="/backend/">
     <Project Path="backend/GymTracker.Api/GymTracker.Api.csproj" />
+    <Project Path="backend/GymTracker.Business/GymTracker.Business.csproj" />
+    <Project Path="backend/GymTracker.Persistence/GymTracker.Persistence.csproj" />
   </Folder>
 </Solution>
